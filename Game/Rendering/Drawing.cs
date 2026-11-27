@@ -53,7 +53,7 @@ public static class Drawing
         Graphics2D graphics,
         TextureAssets textures,
         Chunk chunk,
-        TileDefinitionRegistry definitions,
+        TileRegistry definitions,
         IsometricPreset preset,
         Camera camera)
     {

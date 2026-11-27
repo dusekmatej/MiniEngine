@@ -5,6 +5,7 @@ using MiniEngine.Core;
 using MiniEngine.Game.Rendering;
 using MiniEngine.Game.Environment;
 using System.Numerics;
+using MiniEngine.Environment;
 using Silk.NET.Input;
 
 namespace MiniEngine.Game;
@@ -22,6 +23,7 @@ public class Game : IGame
 
     public void Initialize(Graphics2D graphics, TextureAssets textureAssets, FontManager fontManager, IInputContext input)
     {
+
         _textureAssets = textureAssets;
         _drawing = graphics;
         

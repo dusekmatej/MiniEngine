@@ -1,17 +1,14 @@
 namespace MiniEngine.Environment;
 
-public sealed class TileDefinition
+public readonly record struct TileDefinition
 {
-    public string Key { get; }
-    public string Texture { get; set; }
+    public string Key { get; init; } 
+    public string Texture { get; init; }
 
     public TileDefinition(string key, string texture)
     {
-        if (string.IsNullOrWhiteSpace(key))
-            throw new ArgumentException("TileDefinition: Key is null or empty!", nameof(key));
-
-        if (string.IsNullOrWhiteSpace(texture))
-            throw new ArgumentException("TileDefinition: Texture is null or empty!", texture);
+        ArgumentException.ThrowIfNullOrEmpty(key);
+        ArgumentException.ThrowIfNullOrEmpty(texture);
 
         Key = key;
         Texture = texture;

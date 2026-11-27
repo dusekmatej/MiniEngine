@@ -1,13 +1,17 @@
 namespace MiniEngine.Environment;
 
-public struct Tile
+public readonly record struct Tile
 {
-    public TileId DefinitionId { get; set; }
-    public byte Variation { get; set; }
+    public TileId DefinitionId { get; }
+    public bool IsEmpty => !DefinitionId.IsValid;
 
-    public Tile(TileId definitionId, byte variation = 0)
+    public static Tile Empty => default;
+
+    public Tile(TileId definitionId)
     {
+        if (!definitionId.IsValid)
+            throw new ArgumentException($"Tile definition id '{definitionId.Value}' is invalid.");
+
         DefinitionId = definitionId;
-        Variation = variation;
     }
 }

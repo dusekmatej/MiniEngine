@@ -14,7 +14,7 @@ public class MainWorld : World
     private readonly Dictionary<(int X, int Y), Chunk> _chunks = new();
     private readonly List<(int X, int Y)> _unloaded = new();
 
-    public TileDefinitionRegistry TileDefinitions => _terrain.Definitions;
+    public TileRegistry TileDefinitions => _terrain.Definitions;
     public int LoadedChunkCount => _chunks.Count;
     public int GeneratedChunkCount { get; private set; }
     public int UnloadedChunkCount { get; private set; }

@@ -7,6 +7,10 @@ using MiniEngine.Game.Environment;
 using System.Numerics;
 using MiniEngine.Input;
 using EngineKey = MiniEngine.Input.Key;
+using MiniEngine.Entities;
+using MiniEngine.Components;
+using System.Security.Cryptography.X509Certificates;
+using Microsoft.VisualBasic;
 
 namespace MiniEngine.Game;
 
@@ -25,7 +29,8 @@ public class Game : IGame
     private readonly Camera _camera = new(new Vector3(0f, -1.125f, 0f));
     private KeyboardInput? _keyboard;
     private MouseInput? _mouse;
-    private const float CameraSpeed = 2f;
+    private Entity _player;
+    private const float PlayerSpeed = 2f;
 
     public Game()
         => _preset = IsometricPreset.Default;
@@ -42,7 +47,11 @@ public class Game : IGame
         _fontManager = fontManager;
         _keyboard = keyboard;
         _mouse = mouse;
-
+        
+        _player =_mainScene.MainWorld.CreateEntity();
+        
+        _mainScene.MainWorld.Components.Add(_player,new WorldTransformComponent(){ Position = Vector3.Zero, Rotation = 0f, Scale = Vector2.One});
+        
         
         Console.WriteLine("Game: Initializing game...");
 
@@ -55,6 +64,9 @@ public class Game : IGame
     {
         if (_keyboard is null)
         return;
+
+        ref var transform = ref _mainScene.MainWorld.Components.Get<WorldTransformComponent>(_player);
+
 
         if (_mouse is not null)
         {
@@ -84,17 +96,9 @@ public class Game : IGame
         {
             movement = Vector3.Normalize(movement);
             
-            _camera.Position += movement * CameraSpeed * deltaTime;
+            transform.Position += movement * PlayerSpeed * deltaTime;
         }
-        if (_mouse is not null)
-{
-        Vector2 scroll = _mouse.ConsumeScroll();
-
-            if (scroll.Y != 0)
-            {
-                _camera.Zoom *= MathF.Pow(1.1f, scroll.Y);
-            }
-}
+        
     }
 
     public void Render()

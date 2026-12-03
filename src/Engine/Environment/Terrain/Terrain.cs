@@ -1,7 +1,10 @@
+using MiniEngine.Environment.Configurations;
 namespace MiniEngine.Environment;
 
 public class Terrain
 {
+    public TerrainGenerationConfig GenerationConfig { get; } = new();
+
     private readonly TileRegistry _registry = new();
     private readonly Dictionary<string, TerrainDefinition> _definitions = new();
 

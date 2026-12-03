@@ -2,5 +2,5 @@ namespace MiniEngine.Environment.Configurations;
 
 public sealed class PlainsConfig
 {
-    public int Height = 1;
+    public int Height { get; set; }= 1;
 }

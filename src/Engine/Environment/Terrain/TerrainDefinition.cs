@@ -2,19 +2,19 @@ namespace MiniEngine.Environment;
 
 public sealed class TerrainDefinition
 {
+    public bool HasRule => _hasRule;
+    private bool _hasRule = false;
     public string TerrainKey { get; }
     public TileId DefaultTileId { get; }
     public TerrainRule TerrainRule { get; private set; }
-    public bool HasRule => _hasRule;
+    private readonly List<TileId> _tileIds = [];
+    public readonly List<HeightRule> _heightRules = new();
+    public IReadOnlyList<HeightRule> HeightRules => _heightRules;
     public IReadOnlyList<TileId> TileIds => _tileIdsView;
 
-    #region Private Properties
-    private bool _hasRule = false;
 
     private readonly TileRegistry _registry;
-    private readonly List<TileId> _tileIds = [];
     private readonly IReadOnlyList<TileId> _tileIdsView;
-    #endregion
 
     public TerrainDefinition(string terrainKey, TileId defaultTileId, TileRegistry registry)
     {
@@ -53,5 +53,13 @@ public sealed class TerrainDefinition
 
         TerrainRule = new TerrainRule(min, max);
         _hasRule = true;
+    }
+
+    public void AddHeightRule(int min, int max)
+    {
+        if (min >= max)
+            throw new ArgumentException("Minimum height must be smaller than than maximum height.");
+
+        _heightRules.Add(new HeightRule(min, max));
     }
 }

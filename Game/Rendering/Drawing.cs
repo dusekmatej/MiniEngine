@@ -234,11 +234,6 @@ public static class Drawing
             {
                 int gridY = depth - gridX;
 
-                int tileId = x.Map[gridX, gridY];
-
-                if (tileId != 0)
-                    continue;
-
                 float screenX = 
                     originX + (gridX - gridY) * x.Preset.FootprintWidth / 2f;
                 float screenY = 

@@ -8,13 +8,12 @@ public class MainWorld : World
 {
     // Kept for the separate platform drawing demo.
     public const int GridSize = 9;
-    public TileMap Map { get; } = new(GridSize, GridSize);
 
     private readonly TerrainGeneration _terrain = new();
     private readonly Dictionary<(int X, int Y), Chunk> _chunks = new();
     private readonly List<(int X, int Y)> _unloaded = new();
 
-    public TileRegistry TileDefinitions => _terrain.Definitions;
+    public TileRegistry TileDefinitions => _terrain.TileDefinitions;
     public int LoadedChunkCount => _chunks.Count;
     public int GeneratedChunkCount { get; private set; }
     public int UnloadedChunkCount { get; private set; }

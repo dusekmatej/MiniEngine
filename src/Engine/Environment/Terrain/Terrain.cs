@@ -12,6 +12,8 @@ public class Terrain
 
     public IReadOnlyList<TerrainDefinition> GetDefinitions()
         => _definitions.Values.ToList().AsReadOnly();
+    
+    public TileRegistry TileRegistry => _registry;
 
     public Terrain()
     {
@@ -36,11 +38,12 @@ public class Terrain
 
     public void Validate()
     {
-        //var rules = new TerrainRule[Definitions.Count];
         var count = 0;
         var min = new int[Definitions.Count];
         var max = new int[Definitions.Count];
 
+        
+        // Split the terrain definitions into two lists
         foreach (var def in Definitions)
         {
             if (!def.HasRule)
@@ -51,6 +54,7 @@ public class Terrain
             count++;
         }
 
+        // Sort the terrain definitions by min value (both lists by min) with Insertion Sort
         for (int i = 1; i < count; i++)
         {
             int keyMin = min[i];
@@ -65,16 +69,26 @@ public class Terrain
             }
 
             min[j + 1] = keyMin;
-            min[j + 1] = keyMax;
+            max[j + 1] = keyMax;
         }
+        
+        // Check for overlaps in the sorted lists
+
+        if (min[0] != 0)
+            throw new InvalidOperationException($"Terrain definitions do not cover the full range of values. - Missing 0");
+        
+        for (int i = 1; i < count; i++)
+        {
+            if (min[i] > max[i - 1])
+                throw new InvalidOperationException(
+                    $"Terrain definitions have a gap between {max[i - 1]} and {min[i]}.");
+
+            if (min[i] < max[i - 1])
+                throw new InvalidOperationException(
+                    $"Terrain rules overlap: range [{min[i]}, {max[i]}] overlaps with [{min[i - 1]}, {max[i - 1]}].");
+        }
+
+        if (max[count - 1] != 100)
+            throw new InvalidOperationException($"Terrain definitions do not cover the full range of values. - Missing 100");
     }
 }
-
-// Grass 0-40
-// Stone 41-100
-
-// Water 0-30
-// Grass 25-50
-// Stone 51-100
-
-

@@ -1,6 +1,7 @@
+
 namespace MiniEngine.Environment;
 
-public class TerrainGenerator
+public sealed class TerrainGenerator
 {
     private readonly Perlin _perlin;
     private readonly Terrain _terrain;
@@ -17,32 +18,45 @@ public class TerrainGenerator
     {
         ArgumentNullException.ThrowIfNull(chunk);
 
-        if (_terrain.Rules.Count == 0)
-            throw new InvalidOperationException("TerrainGenerator: No terrain rules defined!");
+        var definitions = _terrain.GetDefinitions();
 
         for (int x = 0; x < Chunk.ChunkSize; x++)
         {
             for (int y = 0; y < Chunk.ChunkSize; y++)
             {
-                var worldX = chunk.ChunkX * Chunk.ChunkSize + x;
-                var worldY = chunk.ChunkY * Chunk.ChunkSize + y;
+                int worldX = chunk.ChunkX * Chunk.ChunkSize + x;
+                int worldY = chunk.ChunkY * Chunk.ChunkSize + y;
 
                 float noiseValue = SampleNoise(worldX, worldY);
-                chunk.Tiles[x, y] = SelectTile(noiseValue);
+
+                chunk.Tiles[x, y] = SelectTile(noiseValue, definitions);
             }
         }
     }
 
     public float SampleNoise(int worldX, int worldY)
-        => _perlin.SampleOctaves(worldX * 0.05f, worldY * 0.05f, 4, 0.5f, 2f) * 100f;
+        => _perlin.SampleOctaves(
+            worldX * 0.05f,
+            worldY * 0.05f,
+            4,
+            0.5f,
+            2f) * 100f;
 
-
-    private TileId SelectTile(float value)
+    private static TileId SelectTile(float value, IReadOnlyList<TerrainDefinition> definitions)
     {
-        foreach (TerrainRule rule in _terrain.Rules)
-            if (value >= rule.Min && (value < rule.Max || rule.Max == 100))
-                return rule.Tile;
+        foreach (var definition in definitions)
+        {
+            if (!definition.HasRule)
+                continue;
 
-        throw new InvalidOperationException($"TerrainGenerator: No terrain rule found for value {value}.");
+            var rule = definition.TerrainRule;
+
+            if (value >= rule.Min && (value < rule.Max || rule.Max == 100))
+                return definition.DefaultTileId;
+            
+        }
+
+        throw new InvalidOperationException(
+            $"TerrainGenerator: No terrain definition found for value {value}.");
     }
 }

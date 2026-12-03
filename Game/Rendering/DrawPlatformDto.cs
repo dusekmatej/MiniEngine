@@ -9,6 +9,5 @@ public record struct DrawPlatformDto(
     Graphics2D Drawing,
     TextureAssetHandle? TileTexture,
     int GridSize,
-    IsometricPreset Preset,
-    TileMap Map
+    IsometricPreset Preset
 );

@@ -5,6 +5,7 @@ namespace MiniEngine.Components;
 public class ComponentManager
 {
     private ComponentStoreRegistry _registry;
+    
 
     internal ComponentManager(ComponentStoreRegistry componentStores)
     {
@@ -19,4 +20,14 @@ public class ComponentManager
 
     public void Remove<T>(Entity entity) where T : struct
         => _registry.Get<T>()?.Remove(entity); // We call the registry to get specific store then we remove from the store
+    public ref T Get<T>(Entity entity) where T : struct
+            {
+                var store = _registry.Get<T>();
+
+                if(store != null)   
+                    return ref store.Get(entity);   
+
+                throw new InvalidOperationException("null {entity}");             
+           }
+        
 }

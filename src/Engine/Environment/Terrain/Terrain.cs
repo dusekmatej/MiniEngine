@@ -1,52 +1,80 @@
 namespace MiniEngine.Environment;
 
-// TODO: Method for creating new TerrainDefinition - Add()
-// TODO: Method for adding tiles to existing TerrainDef - AddTile()
-// TODO: Method for adding new TerrainRule - AddRule()
-
-/// <summary>
-/// This is summary for what to do tomorrow, so I know where to pick things up,
-/// I found issue with this current design, we need to modify the method for adding new TerrainDefinition,
-/// because we just send it TileId, which we do not have yet, it should be created inside of this class, so we need to redesign the method
-/// My current view of this situation is that we will pass to the Terrain.Add() method all the things required for creation of new tile
-/// that means we will pass it name and texture path, or create a dto for this purpose - however maybe pointless
-/// 
-/// What I will need to do exactly tomorrow is, AddTile() method which will generate ids and add it to the registry
-/// AddRule it will be really simple method
-/// And bonus implement auto documentation with summaries for this project, because I have been lazy to write docs and this will be really fast way of making it
-/// when I'll learn how to do it fast
-/// 
-/// Also good thing would be to check whether the generation will work after adding this part of architecture, and the most painful
-/// stupid and ugly thing is that I will have to unfortunately find a way to make easy control of the height of mountains and other stuff,
-/// then ill need to find a way to place variations, which are hidden inside of terraiyndefinition so that will be fun too, current idea maybe add another 
-/// layer of perlin for that which would be internal and the intervals would be automatically selected, when user would want to 
-/// override there would be a method for that, but I will have to think about it, because I do not want to make it too complicated, 
-/// but I also do not want to make it too simple
-/// 
-/// and im gonna kill myself because I have to remake the whole generation system again after this changed, because it probably won't work with this new system :(
-/// </summary>
-
 public class Terrain
 {
-    private readonly TileRegistry _registry;
-    private readonly List<TerrainDefinition> _terrainDefs = [];
+    private readonly TileRegistry _registry = new();
+    private readonly Dictionary<string, TerrainDefinition> _definitions = new();
+
+    public IReadOnlyCollection<TerrainDefinition> Definitions => _definitions.Values;
+
+    private readonly List<TerrainDefinition> _definitionsList = [];
+    private readonly IReadOnlyList<TerrainDefinition> _definitionsReadOnly;
+
+    public IReadOnlyList<TerrainDefinition> GetDefinitions()
+        => _definitions.Values.ToList().AsReadOnly();
 
     public Terrain()
     {
-        _registry = new TileRegistry();
-
+        _definitionsReadOnly = _definitionsList.AsReadOnly();
     }
 
-    public TerrainDefinition Add(TerrainType Type, string Name, TileId defaultTile)
+    public TerrainDefinition AddDefinition(string terrainKey, TileDefinition defaultTile)
     {
-        var definition = new TerrainDefinition(Type, Name, defaultTile, _registry);
-        _terrainDefs.Add(definition);   
+        ArgumentException.ThrowIfNullOrEmpty(terrainKey);
+
+        if (_definitions.ContainsKey(terrainKey))
+            throw new InvalidOperationException($"Terrain definition '{terrainKey}' already exists.");
+
+        var defaultTileId = _registry.Register(defaultTile);
+        var definition = new TerrainDefinition(terrainKey, defaultTileId, _registry);
+
+        _definitions.Add(terrainKey, definition);
+        _definitionsList.Add(definition);
 
         return definition;
     }
 
-    public AddTile(string name, string texturePath)
+    public void Validate()
     {
-        
+        //var rules = new TerrainRule[Definitions.Count];
+        var count = 0;
+        var min = new int[Definitions.Count];
+        var max = new int[Definitions.Count];
+
+        foreach (var def in Definitions)
+        {
+            if (!def.HasRule)
+                continue;
+
+            min[count] = (int)def.TerrainRule.Min;
+            max[count] = (int)def.TerrainRule.Max;
+            count++;
+        }
+
+        for (int i = 1; i < count; i++)
+        {
+            int keyMin = min[i];
+            int keyMax = max[i];
+            int j = i - 1;
+
+            while (j >= 0 && min[j] > keyMin)
+            {
+                min[j + 1] = min[j];
+                max[j + 1] = max[j];
+                j--;
+            }
+
+            min[j + 1] = keyMin;
+            min[j + 1] = keyMax;
+        }
     }
 }
+
+// Grass 0-40
+// Stone 41-100
+
+// Water 0-30
+// Grass 25-50
+// Stone 51-100
+
+

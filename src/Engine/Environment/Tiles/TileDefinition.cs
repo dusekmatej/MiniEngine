@@ -2,7 +2,7 @@ namespace MiniEngine.Environment;
 
 public readonly record struct TileDefinition
 {
-    public string Key { get; init; } 
+    public string Name { get; init; } 
     public string Texture { get; init; }
 
     public TileDefinition(string key, string texture)
@@ -10,7 +10,7 @@ public readonly record struct TileDefinition
         ArgumentException.ThrowIfNullOrEmpty(key);
         ArgumentException.ThrowIfNullOrEmpty(texture);
 
-        Key = key;
+        Name = key;
         Texture = texture;
     }
 }

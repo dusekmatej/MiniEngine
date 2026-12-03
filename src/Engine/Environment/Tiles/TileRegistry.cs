@@ -9,11 +9,11 @@ public sealed class TileRegistry
 
     internal TileId Register(TileDefinition definition)
     {
-        ArgumentNullException.ThrowIfNull(definition.Key);
+        ArgumentNullException.ThrowIfNull(definition.Name);
         ArgumentNullException.ThrowIfNull(definition.Texture);
 
-        if (_mappedDefinitions.ContainsKey(definition.Key))
-            throw new ArgumentException($"Tile definition '{definition.Key} is already registered.'");
+        if (_mappedDefinitions.ContainsKey(definition.Name))
+            throw new ArgumentException($"Tile definition '{definition.Name} is already registered.'");
 
         if (_definitions.Count >= ushort.MaxValue)
             throw new InvalidOperationException($"Tile definition registry is full. Max count is {ushort.MaxValue}.");
@@ -21,7 +21,7 @@ public sealed class TileRegistry
         var id = new TileId((ushort)(_definitions.Count + 1));
 
         _definitions.Add(definition);
-        _mappedDefinitions.Add(definition.Key, id);
+        _mappedDefinitions.Add(definition.Name, id);
 
         return id;
     }

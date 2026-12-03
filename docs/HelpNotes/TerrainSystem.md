@@ -4,7 +4,7 @@
 - TerrainRule - Describes conditions for the generation
 - Terrain - Central registry, where everything should meet
 
-### New API Design
+### New API Design 3
 
 ```
 Terrain terrain = new();
@@ -51,3 +51,15 @@ This will be the whole core of the entire terrain presset creation, it will cont
 
 ## TerrainDefinition
 I got really lost in all of this however, we should now only have the ability to create and add tiles only trough TerrainDefinition, it will be associated to the each TerrainDefinition, for each TerrainDefinition there is stored also TileRegistry, so we will have multiple small registries, now all we got to do is think trough how I will associate the rules with it. 
+
+### New API design 4
+```
+TerrainDefinitions[] _definitions = new();
+
+
+TerrainDefinition grass = terrain.CreateDefinition("Grass");
+TerrainDefinition stone = terrain.CreateDefinition("Stone", TileDefinition, );
+
+
+grass.AddTile()
+```

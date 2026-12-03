@@ -1,35 +1,26 @@
 namespace MiniEngine.Environment;
 
-/// <summary>
-///  The point of this class was in the beginning very simple, but now I have turned it into the core of our whole terrain system,
-/// because it makes the most sense to have a complete definition of terrain type in one place. 
-/// I CAN NOT FORGET to check every time whether this class has some **TerrainRule**, otherwise it would break the whole generation. (When making generation)
-/// </summary>
-
 public sealed class TerrainDefinition
 {
+    public string TerrainKey { get; }
+    public TileId DefaultTileId { get; }
+    public TerrainRule TerrainRule { get; private set; }
+    public bool HasRule => _hasRule;
+    public IReadOnlyList<TileId> TileIds => _tileIdsView;
+
+    #region Private Properties
+    private bool _hasRule = false;
+
     private readonly TileRegistry _registry;
     private readonly List<TileId> _tileIds = [];
     private readonly IReadOnlyList<TileId> _tileIdsView;
-    private bool _hasRule = false;
+    #endregion
 
-    public TerrainType Type { get; }
-    public string Name { get; }
-    
-    public TerrainRule TerrainRule { get; private set; }
-    public bool HasRule => _hasRule;
-
-
-    public IReadOnlyList<TileId> TileIds => _tileIdsView;
-
-    public TileId DefaultTileId { get; }
-
-    public TerrainDefinition(TerrainType type, string name, TileId defaultTileId, TileRegistry registry)
+    public TerrainDefinition(string terrainKey, TileId defaultTileId, TileRegistry registry)
     {
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentException.ThrowIfNullOrEmpty(terrainKey);
 
-        Type = type;
-        this.Name = name;
+        TerrainKey = terrainKey;
         _registry = registry;
         DefaultTileId = defaultTileId;
         
@@ -37,7 +28,7 @@ public sealed class TerrainDefinition
         _tileIdsView = _tileIds.AsReadOnly();
     }
 
-    public TileId AddTile(string name, string texture)
+    public TileId AddVariation(string name, string texture)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(texture);
@@ -52,10 +43,13 @@ public sealed class TerrainDefinition
     public TileDefinition GetTileDefinition(int index)
         => _registry.Get(_tileIds[index]);
 
-    public void AddRule(int min, int max)
+    public void AddRule(float min, float max)
     {
         if (_hasRule)
-            throw new InvalidOperationException($"Terrain definition '{Name}' already has a rule defined.");
+            throw new InvalidOperationException($"Terrain definition '{TerrainKey}' already has a rule defined.");
+
+        if (!float.IsFinite(min) || !float.IsFinite(max) || min < 0 || max < 0 || min > max)
+            throw new ArgumentException($"Invalid min/max values for terrain definition '{TerrainKey}': min={min}, max={max}");
 
         TerrainRule = new TerrainRule(min, max);
         _hasRule = true;

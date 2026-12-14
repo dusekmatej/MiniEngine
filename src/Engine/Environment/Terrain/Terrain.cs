@@ -82,16 +82,16 @@ public class Terrain
         
         for (int i = 1; i < count; i++)
         {
-            if (min[i] > max[i - 1])
-                throw new InvalidOperationException(
-                    $"Terrain definitions have a gap between {max[i - 1]} and {min[i]}.");
+            if (min[i] > max[i - 1] || min[i] == max[i - 1]) 
+                continue;
 
-            if (min[i] < max[i - 1])
-                throw new InvalidOperationException(
-                    $"Terrain rules overlap: range [{min[i]}, {max[i]}] overlaps with [{min[i - 1]}, {max[i - 1]}].");
+            throw new InvalidOperationException($"Terrain definitions overlap: {min[i]}-{max[i]} overlaps with {min[i - 1]}-{max[i - 1]}");
         }
 
         if (max[count - 1] != 100)
             throw new InvalidOperationException($"Terrain definitions do not cover the full range of values. - Missing 100");
     }
 }
+
+// 0, 21, 51
+// 20, 50, 100

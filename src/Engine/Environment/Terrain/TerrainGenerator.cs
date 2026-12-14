@@ -4,6 +4,9 @@ namespace MiniEngine.Environment;
 public sealed class TerrainGenerator
 {
     private readonly Perlin _perlin;
+    private readonly Perlin _mountainRegions = new(246800);
+    private readonly Perlin _mountainNoise = new(678900);
+
     private readonly Terrain _terrain;
 
     public TerrainGenerator(int seed, Terrain terrain)

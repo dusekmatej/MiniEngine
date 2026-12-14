@@ -26,37 +26,37 @@ public sealed class TerrainGeneration
 
     public TerrainGeneration()
     {
-    // Define terrain types & their variations.
-    _deepWater = _terrain.AddDefinition("DeepWater", new TileDefinition("deep-water", "Terrain/Water/tile_092"));
-    
-    _water = _terrain.AddDefinition("Water", new TileDefinition("water", "Terrain/Water/tile_104"));
-    
-    _shore = _terrain.AddDefinition("Shore", new TileDefinition("shore", "Terrain/isometric_assets/dirt1"));
-    _shore.AddVariation("shore-dirt-2", "Terrain/isometric_assets/dirt2");
-    _shore.AddVariation("shore-dirt-3", "Terrain/isometric_assets/dirt3");
-    _shore.AddVariation("shore-dirt-4", "Terrain/isometric_assets/dirt4");
+        // Define terrain types & their variations.
+        _deepWater = _terrain.AddDefinition("DeepWater", new TileDefinition("deep-water", "Terrain/Water/tile_092"));
+        
+        _water = _terrain.AddDefinition("Water", new TileDefinition("water", "Terrain/Water/tile_104"));
+        
+        _shore = _terrain.AddDefinition("Shore", new TileDefinition("shore", "Terrain/isometric_assets/dirt1"));
+        _shore.AddVariation("shore-dirt-2", "Terrain/isometric_assets/dirt2");
+        _shore.AddVariation("shore-dirt-3", "Terrain/isometric_assets/dirt3");
+        _shore.AddVariation("shore-dirt-4", "Terrain/isometric_assets/dirt4");
 
-    _grass = _terrain.AddDefinition("Grass", new TileDefinition("grass", "Terrain/isometric_assets/grass1"));
-    _grass.AddVariation("grass-2", "Terrain/isometric_assets/grass2");
-    _grass.AddVariation("grass-3", "Terrain/isometric_assets/grass3");
+        _grass = _terrain.AddDefinition("Grass", new TileDefinition("grass", "Terrain/isometric_assets/grass1"));
+        _grass.AddVariation("grass-2", "Terrain/isometric_assets/grass2");
+        _grass.AddVariation("grass-3", "Terrain/isometric_assets/grass3");
 
-    // Stone is used by height generation, not noise rules.
-    _stone = _terrain.AddDefinition("Stone", new TileDefinition("stone", "Terrain/isometric_assets/stone1"));
-    _stone.AddVariation("stone-2", "Terrain/isometric_assets/stone2");
-    _stone.AddVariation("stone-3", "Terrain/isometric_assets/stone3");
-    _stone.AddVariation("stone-4", "Terrain/isometric_assets/stone4");
+        // Stone is used by height generation, not noise rules.
+        _stone = _terrain.AddDefinition("Stone", new TileDefinition("stone", "Terrain/isometric_assets/stone1"));
+        _stone.AddVariation("stone-2", "Terrain/isometric_assets/stone2");
+        _stone.AddVariation("stone-3", "Terrain/isometric_assets/stone3");
+        _stone.AddVariation("stone-4", "Terrain/isometric_assets/stone4");
 
-    // Add rules 
+        // Add rules 
 
-    _deepWater.AddRule(0, 35);
-    _water.AddRule(35, 41);
-    _shore.AddRule(41, 43);
-    _grass.AddRule(43, 100);
+        _deepWater.AddRule(0, 35);
+        _water.AddRule(35, 41);
+        _shore.AddRule(41, 43);
+        _grass.AddRule(43, 100);
 
-    // Validate configuration before generating anything.
-    _terrain.Validate();
+        // Validate configuration before generating anything.
+        _terrain.Validate();
 
-    _generator = new TerrainGenerator(12345, _terrain);
+        _generator = new TerrainGenerator(12345, _terrain);
     }
 
     public Chunk Generate(int chunkX, int chunkY)

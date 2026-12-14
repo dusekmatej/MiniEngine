@@ -40,14 +40,8 @@ public static class Drawing
                 int worldX = chunk.ChunkX * Chunk.ChunkSize + x;
                 int worldY = chunk.ChunkY * Chunk.ChunkSize + y;
 
-                float projectedX =
-                    (worldX - worldY) * preset.FootprintWidth / 2f;
-
-                float projectedY =
-                    -(worldX + worldY) * preset.FootprintHeight / 2f;
-
                 Vector2 screenPosition = camera.WorldToScreen(
-                    new Vector2(projectedX, projectedY)
+                    new Vector3(worldX, worldY, 0f)
                 );
 
                 graphics.DrawSprite(
@@ -70,8 +64,10 @@ public static class Drawing
         if (x.Drawing is null || x.TileTexture is null)
             return;
 
-        const float originX = -0.15f;
-        const float originY = 0.35f;
+        var camera = new Camera(Vector3.Zero, new IsometricProjection(x.Preset))
+        {
+            ScreenOffset = new Vector2(-0.15f, 0.35f)
+        };
 
         for (int depth = 0; depth <= (x.GridSize - 1) * 2; depth++)
         {
@@ -87,15 +83,14 @@ public static class Drawing
                 if (tileId != 0)
                     continue;
 
-                float screenX = 
-                    originX + (gridX - gridY) * x.Preset.FootprintWidth / 2f;
-                float screenY = 
-                    originY - (gridX + gridY) * x.Preset.FootprintHeight / 2f;
+                Vector2 screenPosition = camera.WorldToScreen(
+                    new Vector3(gridX, gridY, 0f)
+                );
 
                 x.Drawing.DrawSprite(
                     x.TileTexture.Value,
-                    screenX, 
-                    screenY, 
+                    screenPosition.X,
+                    screenPosition.Y,
                     x.Preset.SpriteWidth, 
                     x.Preset.SpriteHeight,
                     EngineColor.White,

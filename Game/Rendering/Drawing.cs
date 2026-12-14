@@ -55,6 +55,25 @@ public static class Drawing
             }
         }
     }
+    public static void DrawPlayer(
+        Graphics2D graphics,
+        Vector3 worldPosition,
+        Camera camera)
+    {
+                Vector2 screenPosition = camera.WorldToScreen(worldPosition);
+
+                const float playerWidth = 0.05f;
+                const float playerHeight = 0.12f;
+
+                graphics.DrawRectangle(
+                screenPosition.X - playerWidth / 2f,
+                screenPosition.Y,
+                playerWidth,
+                playerHeight,
+                EngineColor.Red,
+                layer: 5
+                );
+    }
 
 
 

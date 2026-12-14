@@ -50,7 +50,7 @@ public class Game : IGame
         _keyboard = keyboard;
         _mouse = mouse;
         
-        _player = new Player(_mainScene.MainWorld);
+        _player = new Player(_mainScene.MainWorld, Vector3.Zero);
                    
         Console.WriteLine("Game: Initializing game...");
 
@@ -119,6 +119,10 @@ public class Game : IGame
         );
 
             Drawing.DrawChunk(_drawing, _textureAssets, world.Chunk, world.TileDefinitions, _preset, _camera);
+
+            ref var transform = ref world.Components.Get<WorldTransformComponent>(_player.Entity);
+
+            Drawing.DrawPlayer(_drawing,transform.Position,_camera);
     }
 
     private void InitializeFont()

@@ -10,6 +10,7 @@ public class Program
     {
         Game.Game game = new Game.Game();
         BuildEngine(game).Run();
+        
     }
 
     private static void DisplayVersion()

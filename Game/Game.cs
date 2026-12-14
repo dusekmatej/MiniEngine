@@ -61,6 +61,7 @@ public class Game : IGame
 
     public void Update(float deltaTime)
     {
+        
         if (_keyboard is null)
         return;
 
